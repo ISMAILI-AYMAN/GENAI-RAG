@@ -1,0 +1,25 @@
+{"question": "What is the part number mentioned in the engineering manual?", "reference_answer": "XK-9001-A", "expected_pages": [1], "expected_filenames": ["manual.pdf"]}
+{"question": "What is the torque specification for the main fastener?", "reference_answer": "45 Nm", "expected_pages": [1], "expected_filenames": ["manual.pdf"]}
+{"question": "What type of document is the engineering manual?", "reference_answer": "Engineering manual", "expected_pages": [1], "expected_filenames": ["manual.pdf"]}
+{"question": "What PPE is required when operating the hydraulic press?", "reference_answer": "Safety glasses and steel-toe boots", "expected_pages": [1], "expected_filenames": ["safety.pdf"]}
+{"question": "What is the maximum allowable noise level in the production zone?", "reference_answer": "85 dB", "expected_pages": [1], "expected_filenames": ["safety.pdf"]}
+{"question": "How often must fire extinguishers be inspected?", "reference_answer": "Monthly", "expected_pages": [1], "expected_filenames": ["safety.pdf"]}
+{"question": "What is the operating pressure for the hydraulic system?", "reference_answer": "210 bar", "expected_pages": [1], "expected_filenames": ["hydraulics.pdf"]}
+{"question": "What hydraulic fluid grade is specified?", "reference_answer": "ISO VG 46", "expected_pages": [1], "expected_filenames": ["hydraulics.pdf"]}
+{"question": "What is the pump flow rate at rated speed?", "reference_answer": "42 L/min", "expected_pages": [1], "expected_filenames": ["hydraulics.pdf"]}
+{"question": "What is the supply voltage for the control panel?", "reference_answer": "480 V AC", "expected_pages": [1], "expected_filenames": ["electrical.pdf"]}
+{"question": "What fuse rating protects the main circuit?", "reference_answer": "32 A", "expected_pages": [1], "expected_filenames": ["electrical.pdf"]}
+{"question": "What is the motor full-load current?", "reference_answer": "18.5 A", "expected_pages": [1], "expected_filenames": ["electrical.pdf"]}
+{"question": "How frequently should the oil filter be replaced?", "reference_answer": "Every 500 operating hours", "expected_pages": [1], "expected_filenames": ["maintenance.pdf"]}
+{"question": "What grease type is used on the main bearing?", "reference_answer": "NLGI 2 lithium complex", "expected_pages": [1], "expected_filenames": ["maintenance.pdf"]}
+{"question": "What is the annual calibration interval for pressure sensors?", "reference_answer": "12 months", "expected_pages": [1], "expected_filenames": ["maintenance.pdf"]}
+{"question": "What error code indicates low hydraulic fluid?", "reference_answer": "E-1042", "expected_pages": [1], "expected_filenames": ["manual.pdf"]}
+{"question": "What is the recommended bolt tightening sequence?", "reference_answer": "Star pattern from center outward", "expected_pages": [1], "expected_filenames": ["manual.pdf"]}
+{"question": "What ambient temperature range is approved for operation?", "reference_answer": "5 C to 40 C", "expected_pages": [1], "expected_filenames": ["safety.pdf"]}
+{"question": "What is the relief valve set point?", "reference_answer": "250 bar", "expected_pages": [1], "expected_filenames": ["hydraulics.pdf"]}
+{"question": "What wire gauge is used for the motor leads?", "reference_answer": "8 AWG", "expected_pages": [1], "expected_filenames": ["electrical.pdf"]}
+{"question": "What is the spare parts kit part number?", "reference_answer": "SPK-2200", "expected_pages": [1], "expected_filenames": ["maintenance.pdf"]}
+{"question": "Who must approve lockout-tagout procedures?", "reference_answer": "Site EHS manager", "expected_pages": [1], "expected_filenames": ["safety.pdf"]}
+{"question": "What is the cylinder bore diameter?", "reference_answer": "80 mm", "expected_pages": [1], "expected_filenames": ["hydraulics.pdf"]}
+{"question": "What is the control circuit voltage?", "reference_answer": "24 V DC", "expected_pages": [1], "expected_filenames": ["electrical.pdf"]}
+{"question": "What document revision is the maintenance schedule?", "reference_answer": "Rev C", "expected_pages": [1], "expected_filenames": ["maintenance.pdf"]}

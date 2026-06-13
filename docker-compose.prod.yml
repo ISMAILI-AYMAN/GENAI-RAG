@@ -1,0 +1,39 @@
+# Production overlay — use: docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile prod up
+
+services:
+  api:
+    command: uvicorn sovereign_rag.api.main:app --host 0.0.0.0 --port 8000 --workers 2
+    ports: []
+
+  worker-ingest:
+    environment:
+      EMBEDDING_DEVICE: cuda
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  frontend:
+    profiles: [prod]
+    build:
+      context: .
+      dockerfile: infra/docker/frontend/Dockerfile
+    networks: [ingress]
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  ollama:
+    profiles: [prod]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,168 @@
+x-networks: &networks
+  ingress:
+    driver: bridge
+  storage_backbone:
+    driver: bridge
+
+x-api-env: &api-env
+  SOVEREIGN_MODE: ${SOVEREIGN_MODE:-true}
+  REDIS_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/1
+  REDIS_STATUS_DB: "2"
+  QDRANT_URL: http://qdrant:6333
+  OLLAMA_HOST: ${OLLAMA_HOST:-http://host.docker.internal:11434}
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  EMBEDDING_DEVICE: ${EMBEDDING_DEVICE:-cpu}
+  HF_HOME: /models/huggingface
+  FASTEMBED_CACHE_PATH: /models/fastembed
+
+services:
+  redis:
+    image: redis:7-alpine
+    networks: [storage_backbone]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.5
+    networks: [storage_backbone]
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.18.0
+    networks: [ingress, storage_backbone]
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db
+    volumes:
+      - mlflow_data:/mlflow
+    ports:
+      - "5000:5000"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api/Dockerfile
+    networks: [ingress, storage_backbone]
+    env_file: ../../.env
+    environment:
+      <<: *api-env
+    volumes:
+      - ../../src:/app/src:ro
+      - upload_data:/data/uploads
+      - model_cache:/models
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker-ingest:
+    build:
+      context: ../..
+      dockerfile: infra/docker/worker/Dockerfile
+    container_name: sovereign-worker-ingest
+    hostname: worker-ingest
+    networks: [storage_backbone]
+    env_file: ../../.env
+    environment:
+      <<: *api-env
+    volumes:
+      - ../../src:/app/src:ro
+      - upload_data:/data/uploads
+      - model_cache:/models
+    command: >
+      celery -A sovereign_rag.workers.celery_app:celery_app worker
+      --loglevel=info
+      --hostname=worker-ingest@%h
+      --queues=ingest
+      --concurrency=1
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  worker-eval:
+    build:
+      context: ../..
+      dockerfile: infra/docker/worker/Dockerfile
+    container_name: sovereign-worker-eval
+    hostname: worker-eval
+    networks: [storage_backbone]
+    env_file: ../../.env
+    environment:
+      <<: *api-env
+    volumes:
+      - ../../src:/app/src:ro
+      - model_cache:/models
+    command: >
+      celery -A sovereign_rag.workers.celery_app:celery_app worker
+      --loglevel=info
+      --hostname=worker-eval@%h
+      --queues=eval
+      --concurrency=1
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  streamlit:
+    profiles: [dev]
+    build:
+      context: ../..
+      dockerfile: infra/docker/streamlit/Dockerfile
+    networks: [ingress]
+    env_file: ../../.env
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  ollama:
+    profiles: [prod]
+    image: ollama/ollama:latest
+    networks: [storage_backbone]
+    volumes:
+      - ollama_data:/root/.ollama
+    # Uncomment for Linux prod GPU:
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  qdrant_data:
+  mlflow_data:
+  upload_data:
+  model_cache:
+  ollama_data:
+
+networks:
+  ingress:
+    driver: bridge
+  storage_backbone:
+    driver: bridge
